@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+
+@theme {
+
+  /* Typography */
+  --font-cairo: "Cairo", "Segoe UI", Tahoma, sans-serif;
+
+  /* Brand Colors */
+  --color-primary: #0B2D4B;
+  --color-secondary: #0087B5;
+  --color-accent: #F57C00;
+ 
+
+  /* Text Colors */
+  --color-text: #0B2D4B;
+  --color-inverse-text: #FBFCFD;
+  --color-muted: #687985;
+
+  /* Neutral Colors */
+  --color-bg: #F4F6F9;
+  --color-surface: #FBFCFD;
+  --color-input: #E8ECF1;
+  --color-border: #DDE2E8;
+   --color-inverse-bg: #0B2D4B;
+
+  /* Status Colors */
+  --color-error: #D63A4F;
+  --color-success: #14A27A;
+  --color-waiting: #0087B5;
+  --color-warning: #F2A516;
+
+  /* Dark Mode Colors */
+  --color-primary-dark: #0E2438;
+  --color-dark-bg: #08111A;
+  --color-dark-surface: #0F1C29;
+  --color-dark-input: #162636;
+  --color-dark-border: #23374B;
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Text Colors */
+  --color-text: #F1F5F9;
+  --color-muted: #94A3B8;
+  --color-inverse-text: #F1F5F9;
+
+  /* Brand Colors */
+  --color-primary: #0B2D4B;
+  --color-secondary: #0087B5;
+  --color-accent: #F57C00;
+
+  /* Neutral Colors */
+  --color-inverse-bg: #0F1C29;
+  --color-bg: #08111A;
+  --color-surface: #0F1C29;
+  --color-input: #162636;
+  --color-border: #23374B;
+
+  /* Status Colors */
+  --color-error: #E05263;
+  --color-success: #228B8D;
+  --color-waiting: #1CA3D1;
+  --color-warning: #F5B027;
+}
+
+
+:root {
+  color-scheme: light;
+}
+
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  option,
+  optgroup {
+    font-family: var(--font-cairo);
+  }
+html{direction: rtl;}
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+}
