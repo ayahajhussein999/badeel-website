@@ -15,7 +15,6 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-bg py-12 px-6">
       <div className="container mx-auto max-w-3xl">
 
-        {/* عنوان الصفحة */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-primary mb-2">
             حسابي
@@ -25,7 +24,6 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        {/* بطاقة المستخدم */}
         <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
           <div className="flex items-center gap-4">
             <div className="size-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
@@ -43,7 +41,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* المعلومات الشخصية */}
         <div className="bg-surface border border-border rounded-2xl p-6 mb-6">
           <h3 className="text-lg font-bold text-primary mb-5">
             المعلومات الشخصية
@@ -72,7 +69,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* طلباتي */}
         <Link
           to="/my-orders"
           className="flex items-center justify-between bg-surface border border-border rounded-2xl p-5 mb-6 hover:border-secondary transition-colors"
@@ -87,7 +83,6 @@ export default function ProfilePage() {
           <ChevronLeft size={20} className="text-muted" />
         </Link>
 
-        {/* تسجيل الخروج */}
        <Button
   type="button"
   variant="outline"

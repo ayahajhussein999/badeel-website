@@ -34,14 +34,14 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       className={`
-        inline-flex items-center justify-center gap-2
+        inline-flex items-center justify-center gap-2 
         whitespace-nowrap font-bold
         ${sizes[size]}
         ${shapes[shape]}
         ${variants[variant]}
         ${textColor}
         transition-all duration-200
-        hover:opacity-90
+       hover:-translate-y-1 hover:scale-[1.02] transition-transform duration-300
         active:scale-95
         disabled:opacity-50 disabled:cursor-not-allowed
         ${className}`}

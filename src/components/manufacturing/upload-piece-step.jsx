@@ -36,6 +36,7 @@ export default function UploadPieceStep({
 }) {
   const [images, setImages] = useState(initialImages);
   const [details, setDetails] = useState(initialDetails);
+  const [error, setError] = useState("");
   const fileInputRef = useRef(null);
 
   const handleImageChange = (event) => {
@@ -55,25 +56,36 @@ export default function UploadPieceStep({
 
     setImages((previous) => [...previous, ...newImages]);
 
+    if (validFiles.length !== files.length) {
+      setError("بعض الملفات غير مدعومة. استخدم صور JPG أو PNG.");
+    } else {
+      setError("");
+    }
+
     event.target.value = "";
   };
 
   const removeImage = (id) => {
-    setImages((previous) => {
-      const imageToRemove = previous.find(
-        (image) => image.id === id
-      );
+    const imageToRemove = images.find((image) => image.id === id);
 
-      if (imageToRemove?.preview) {
-        URL.revokeObjectURL(imageToRemove.preview);
-      }
+    if (imageToRemove?.preview?.startsWith("blob:")) {
+      URL.revokeObjectURL(imageToRemove.preview);
+    }
 
-      return previous.filter((image) => image.id !== id);
-    });
+    setImages((previous) =>
+      previous.filter((image) => image.id !== id)
+    );
+
+    setError("");
   };
 
   const handleNext = () => {
-    if (!images.length) return;
+    if (images.length < 3) {
+      setError("يرجى رفع 3 صور على الأقل للانتقال إلى مرحلة القياس.");
+      return;
+    }
+
+    setError("");
 
     onNext?.({
       images,
@@ -83,9 +95,7 @@ export default function UploadPieceStep({
 
   return (
     <div className="flex w-full flex-col gap-8">
-      
       <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_327px] lg:gap-[68px]">
-       
         <div className="flex w-full flex-col gap-6 rounded-3xl border border-border bg-surface p-5 shadow-sm md:p-10">
           <div
             role="button"
@@ -102,11 +112,11 @@ export default function UploadPieceStep({
             <ImageIcon size={80} className="text-secondary" />
 
             <div className="flex flex-col items-center gap-1">
-              <h3 className="text-2xl md:text-4xl font-semibold text-text">
+              <h3 className="text-2xl font-semibold text-text md:text-4xl">
                 ارفع صورة القطعة
               </h3>
 
-              <p className="text-sm md:text-lg text-muted">
+              <p className="text-sm text-muted md:text-lg">
                 اسحب الصور وأفلتها هنا، أو اختر الصور من جهازك.
               </p>
             </div>
@@ -125,9 +135,7 @@ export default function UploadPieceStep({
 
             <p className="text-sm font-medium text-muted">
               يمكنك رفع أكثر من صورة بصيغ JPG أو PNG
-            </p>
-
-            <input
+            </p><input
               ref={fileInputRef}
               type="file"
               accept="image/jpeg,image/png"
@@ -135,16 +143,27 @@ export default function UploadPieceStep({
               onChange={handleImageChange}
               className="hidden"
             />
-          </div>{/* Selected Images */}
+          </div>
+
+          <p className="text-sm text-muted">
+            الصور المضافة: {images.length} (الحد الأدنى 3 صور)
+          </p>
+
+          {error && (
+            <p className="text-sm text-error" role="alert">
+              {error}
+            </p>
+          )}
+
           {images.length > 0 && (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {images.map((image) => (
+              {images.map((image, index) => (
                 <div
-                  key={image.id}
+                  key={image.id || index}
                   className="relative overflow-hidden rounded-xl border border-border bg-bg"
                 >
                   <img
-                    src={image.preview}
+                    src={image.preview || image.url}
                     alt="صورة القطعة"
                     className="h-28 w-full object-cover"
                   />
@@ -163,13 +182,12 @@ export default function UploadPieceStep({
           )}
         </div>
 
-        {/* Photo Tips */}
-        <aside className="flex w-full flex-col rounded-3xl border border-border bg-surface px-6 py-10 gap-10">
+        <aside className="flex w-full flex-col gap-10 rounded-3xl border border-border bg-surface px-6 py-10">
           <div className="flex items-center justify-center gap-2">
-            <h3 className="text-xl md:text-2xl font-semibold text-secondary">
+            <h3 className="text-xl font-semibold text-secondary md:text-2xl">
               للحصول على نتيجة أفضل
             </h3>
-            <Lightbulb size={24} className="text-text shrink-0" />
+            <Lightbulb size={24} className="shrink-0 text-text" />
           </div>
 
           <div className="flex flex-col gap-8">
@@ -182,7 +200,7 @@ export default function UploadPieceStep({
                   className="flex items-center justify-end gap-4"
                 >
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <h4 className="text-base md:text-lg font-medium leading-[34px] text-text">
+                    <h4 className="text-base font-medium leading-[34px] text-text md:text-lg">
                       {tip.title}
                     </h4>
 
@@ -201,11 +219,10 @@ export default function UploadPieceStep({
         </aside>
       </div>
 
-      {/* Additional Details */}
       <div className="flex w-full flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-sm md:px-12 md:py-6">
         <div className="flex items-center justify-start gap-2">
           <FileEdit size={24} className="text-text" />
-          <h3 className="text-lg md:text-xl font-semibold text-secondary">
+          <h3 className="text-lg font-semibold text-secondary md:text-xl">
             هل لديك أي تفاصيل إضافية عن القطعة؟
           </h3>
         </div>
@@ -219,18 +236,14 @@ export default function UploadPieceStep({
         />
       </div>
 
-      {/* Actions */}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={handleNext}
-          disabled={!images.length}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-base text-inverse-text shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-base text-inverse-text shadow-sm transition-opacity hover:opacity-90"
         >
           متابعة إلى مساعد القياس
-        </button>
-
-        <button
+        </button><button
           type="button"
           onClick={onBack}
           className="inline-flex h-12 items-center justify-center rounded-lg border border-primary px-5 text-base text-text transition-colors hover:bg-input"

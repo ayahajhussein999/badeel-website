@@ -22,9 +22,9 @@ function Hero() {
             />
 
             <SectionHeading
-              firstText="مش كل قطعة مفقودة..."
-              secondLineText="يعني إنها"
-              highlightText=" انتهت"
+              firstText="من قطعة مفقودة ..."
+              secondLineText="لبديل مصنوع "
+              highlightText=" خصيصاً إلك"
               description="في بديل، نوفر قطع الغيار الجاهزة ونصمم ونصنع القطع المخصصة لنمنحك حلولاً عملية تعيد الأشياء إلى العمل."
               titleSize="text-[48px]"
               descriptionSize="text-xs"

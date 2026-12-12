@@ -8,6 +8,7 @@ import ProfilePage from "./pages/profile-page";
 import ManufacturingPage from "./pages/manufacturing-page";
 import ProductsPage from "./pages/products-page";
 import MyOrdersPage from "./pages/my-orders-page";
+import ProductDetailsPage from "./pages/product-details-page";
 function App() {
   return (
     <Routes>
@@ -19,6 +20,7 @@ function App() {
      <Route path="/manufacturing" element={<ManufacturingPage />} />
          <Route path="/products" element={<ProductsPage />} />
          <Route path="/my-orders" element={<MyOrdersPage />} />
+         <Route path="/products/:id" element={<ProductDetailsPage />} />
       </Route>
 
     

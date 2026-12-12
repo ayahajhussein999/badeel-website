@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import { useOrderById } from "../../hooks/use-app";
 
+const API_BASE_URL =
+  "https://badeelproject-production.up.railway.app";
+
 export default function OrderDetailsModal({ orderId, onClose }) {
   const { data, isLoading, isError } = useOrderById(orderId);
 
@@ -23,102 +26,85 @@ export default function OrderDetailsModal({ orderId, onClose }) {
 
   if (!orderId) return null;
 
+  const currentOrder = order?.order ?? order;
+
   const getValue = (...values) =>
     values.find(
       (value) => value !== undefined && value !== null && value !== ""
     );
 
-  const currentOrder = order?.order ?? order;
-
-  const currentId = getValue(
-    currentOrder?.id,
-    currentOrder?.order_id,
-    orderId
-  );
+  const currentId = getValue(currentOrder?.id, currentOrder?.orderId, orderId);
 
   const orderName = getValue(
+    currentOrder?.partName,
     currentOrder?.part_name,
-    currentOrder?.Part_name,
-    currentOrder?.product_name,
-    currentOrder?.name,
-    currentOrder?.title,
     "طلب تصنيع قطعة"
   );
 
   const orderDate = getValue(
-    currentOrder?.created_at,
     currentOrder?.createdAt,
-    currentOrder?.order_date,
-    currentOrder?.date
+    currentOrder?.created_at
   );
 
   const rawStatus = String(
     getValue(
+      currentOrder?.orderStatus,
       currentOrder?.status,
       currentOrder?.order_status,
-      currentOrder?.state,
       ""
     )
-  ).toLowerCase();
+  ).toUpperCase();
 
   const statusInfo = (() => {
     if (
-      rawStatus.includes("cancel") ||
-      rawStatus.includes("reject") ||
-      rawStatus.includes("ملغ") ||
-      rawStatus.includes("رفض")
+      rawStatus.includes("CANCEL") ||
+      rawStatus.includes("REJECT")
     ) {
       return { label: "ملغى", index: -1 };
     }
 
     if (
-      rawStatus.includes("deliver") ||
-      rawStatus.includes("complete") ||
-      rawStatus.includes("مكتمل") ||
-      rawStatus.includes("تسليم")
+      rawStatus === "DELIVERED" ||
+      rawStatus === "COMPLETED"
     ) {
       return { label: "تم التسليم", index: 5 };
     }
 
-    if (
-      rawStatus.includes("ship") ||
-      rawStatus.includes("transit") ||
-      rawStatus.includes("شحن")
-    ) {
+    if (rawStatus === "SHIPPED") {
       return { label: "تم الشحن", index: 4 };
     }
 
-    if (
-      rawStatus.includes("manufactur") ||
-      rawStatus.includes("تصنيع")
-    ) {
+    if (rawStatus === "READY_TO_SHIP") {
+      return { label: "جاهز للشحن", index: 4 };
+    }
+
+    if (rawStatus === "PRINTING") {
       return { label: "قيد التصنيع", index: 3 };
     }
 
-    if (
-      rawStatus.includes("process") ||
-      rawStatus.includes("progress") ||
-      rawStatus.includes("معالج") ||
-      rawStatus.includes("تنفيذ")
-    ) {
-      return { label: "قيد المعالجة", index: 2 };
+    if (rawStatus === "APPROVED") {
+      return { label: "تمت الموافقة", index: 2 };
     }
 
     if (
-      rawStatus.includes("review") ||
-      rawStatus.includes("pending") ||
-      rawStatus.includes("مراجعة") ||
-      rawStatus.includes("انتظار")
+      rawStatus === "IN_REVIEW" ||
+      rawStatus === "NEEDS_INFO"
     ) {
-      return { label: "بانتظار المراجعة", index: 1 };
+      return {
+        label:
+          rawStatus === "NEEDS_INFO"
+            ? "بانتظار استكمال المعلومات"
+            : "بانتظار المراجعة",
+        index: 1,
+      };
+    }
+
+    if (rawStatus === "DRAFT") {
+      return { label: "مسودة", index: 0 };
     }
 
     return {
-      label: getValue(
-        currentOrder?.status,
-        currentOrder?.order_status,
-        "غير محددة"
-      ),
+      label: rawStatus || "غير محددة",
       index: 0,
     };
   })();
@@ -138,14 +124,14 @@ export default function OrderDetailsModal({ orderId, onClose }) {
   };
 
   const formatPrice = (value) =>
-    value == null ? "—" : `${value} ر.س`;
+    value == null ? "—" : `$${value}`;
 
   const timelineTitles = [
     "استلام الطلب",
     "مراجعة المواصفات",
     "قيد المعالجة",
     "قيد التصنيع",
-    "جاهز للتسليم",
+    "جاهز للشحن",
     "تم التسليم",
   ];
 
@@ -162,39 +148,60 @@ export default function OrderDetailsModal({ orderId, onClose }) {
             : "upcoming",
   }));
 
+  const images = Array.isArray(currentOrder?.images)
+    ? currentOrder.images
+    : [];
+
   const image = getValue(
+    images[0]?.url,
     currentOrder?.preview_image,
     currentOrder?.image,
-    currentOrder?.image_url,
-    currentOrder?.part_image
+    currentOrder?.image_url
   );
 
-  const quantity = getValue(
-    currentOrder?.quantity,
-    currentOrder?.count
-  );
+  const imageUrl = image
+    ? image.startsWith("http")
+      ? image
+      : `${API_BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`
+    : null;
+
+  const quantity = getValue(currentOrder?.quantity, currentOrder?.count);
 
   const material = getValue(
-    currentOrder?.material_name,
-    currentOrder?.material,
-    currentOrder?.recommended_material
+    currentOrder?.material?.name,
+    currentOrder?.materialName,
+    currentOrder?.material_name
   );
 
   const color = getValue(
-    currentOrder?.color_name,
+    currentOrder?.material?.color,
     currentOrder?.color
-  );const totalPrice = getValue(
-    currentOrder?.total_price,
-    currentOrder?.final_price,
-    currentOrder?.price,
-    currentOrder?.amount
   );
 
-  const recipient =
-    currentOrder?.delivery_info ??
-    currentOrder?.shipping_address ??
-    currentOrder?.address ??
-    {};
+  const totalPrice = getValue(
+    currentOrder?.totalPrice,
+    currentOrder?.total_price,
+    currentOrder?.final_price,
+    currentOrder?.price
+  );const paymentStatus = getValue(
+    currentOrder?.payment?.paymentStatus,
+    currentOrder?.paymentStatus,
+    currentOrder?.payment_status
+  );
+
+  const deliveryAddress = getValue(
+    currentOrder?.deliveryAddress,
+    currentOrder?.delivery_address,
+    currentOrder?.shipping_address,
+    currentOrder?.address
+  );
+
+  const orderType =
+    currentOrder?.orderType === "CUSTOM"
+      ? "تصميم وتصنيع مخصص"
+      : currentOrder?.orderType === "LIBRARY"
+        ? "قطعة جاهزة"
+        : "تصميم وتصنيع مخصص";
 
   const orderInfo = [
     {
@@ -205,11 +212,7 @@ export default function OrderDetailsModal({ orderId, onClose }) {
     },
     {
       label: "نوع الطلب",
-      value: getValue(
-        currentOrder?.order_type,
-        currentOrder?.type,
-        "تصميم وتصنيع مخصص"
-      ),
+      value: orderType,
     },
     {
       label: "تاريخ الإنشاء",
@@ -217,58 +220,35 @@ export default function OrderDetailsModal({ orderId, onClose }) {
     },
     {
       label: "حالة الدفع",
-      value: getValue(
-        currentOrder?.payment_status,
-        currentOrder?.paymentStatus,
-        "غير محددة"
-      ),
-      isPaid:
-        String(currentOrder?.payment_status ?? "").toLowerCase() ===
-        "paid",
+      value: paymentStatus ?? "—",
+      isPaid: paymentStatus === "PAID",
     },
   ];
 
   const deliveryInfo = [
     {
-      label: "اسم المستلم",
-      value: getValue(
-        recipient?.recipient_name,
-        recipient?.name,
-        currentOrder?.recipient_name,
-        currentOrder?.customer_name
-      ),
+      label: "عنوان التوصيل",
+      value: deliveryAddress ?? "—",
     },
     {
-      label: "رقم الجوال",
+      label: "طريقة الدفع",
       value: getValue(
-        recipient?.phone,
-        currentOrder?.phone,
-        currentOrder?.phone_number
-      ),
-      dir: "ltr",
+        currentOrder?.payment?.paymentMethod,
+        currentOrder?.paymentMethod
+      ) ?? "—",
     },
     {
-      label: "المدينة والحي",
-      value: getValue(
-        recipient?.city,
-        currentOrder?.city,
-        currentOrder?.address_text,
-        currentOrder?.delivery_address
-      ),
-    },
-    {
-      label: "طريقة الشحن",
-      value: getValue(
-        currentOrder?.shipping_method,
-        currentOrder?.delivery_method
-      ),
+      label: "موعد التصنيع",
+      value: currentOrder?.etaDays != null
+        ? `${currentOrder.etaDays} أيام`
+        : "—",
     },
   ];
 
   const specs = [
     {
       label: "الكمية",
-      value: quantity != null ? `${quantity} قطعة` : "—",
+      value: quantity != null ? `${quantity} قطعة `: "—",
     },
     {
       label: "المادة",
@@ -283,6 +263,12 @@ export default function OrderDetailsModal({ orderId, onClose }) {
       value: formatPrice(totalPrice),
       isBold: true,
     },
+  ];
+
+  const dimensions = [
+    { label: "الطول", value: currentOrder?.lengthMm },
+    { label: "العرض", value: currentOrder?.widthMm },
+    { label: "الارتفاع", value: currentOrder?.heightMm },
   ];
 
   const progressWidth =
@@ -307,7 +293,7 @@ export default function OrderDetailsModal({ orderId, onClose }) {
     );
   }
 
-  if (isError || !order) {
+  if (isError || !currentOrder) {
     return (
       <div
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
@@ -340,16 +326,15 @@ export default function OrderDetailsModal({ orderId, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-surface text-text w-full max-w-3xl rounded-2xl shadow-2xl border border-border overflow-hidden"onClick={(e) => e.stopPropagation()}
+        className="bg-surface text-text w-full max-w-3xl rounded-2xl shadow-2xl border border-border overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        
         <div className="px-5 sm:px-6 py-4 border-b border-border flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-input text-muted flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" />
-            </div>
-
-            <div className="min-w-0">
+            </div><div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-bold text-text">
                   تفاصيل الطلب
@@ -387,14 +372,14 @@ export default function OrderDetailsModal({ orderId, onClose }) {
           </div>
         </div>
 
-        {/* Body */}
+       
         <div className="p-4 sm:p-6 space-y-6 max-h-[85vh] overflow-y-auto">
-          {/* Product Summary */}
+        
           <div className="bg-bg border border-border rounded-xl p-4 flex flex-col sm:flex-row gap-4">
             <div className="w-full sm:w-44 h-36 sm:h-28 bg-surface border border-border rounded-lg shrink-0 flex items-center justify-center overflow-hidden">
-              {image ? (
+              {imageUrl ? (
                 <img
-                  src={image}
+                  src={imageUrl}
                   alt={orderName}
                   className="w-full h-full object-contain"
                 />
@@ -409,11 +394,7 @@ export default function OrderDetailsModal({ orderId, onClose }) {
             <div className="flex-1 flex flex-col justify-between min-w-0">
               <div>
                 <span className="text-xs font-semibold text-accent">
-                  {getValue(
-                    currentOrder?.order_type,
-                    currentOrder?.type,
-                    "تصميم مخصص"
-                  )}
+                  {orderType}
                 </span>
 
                 <h3 className="text-base font-bold text-text mt-1">
@@ -422,9 +403,9 @@ export default function OrderDetailsModal({ orderId, onClose }) {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-                {specs.map((item, index) => (
+                {specs.map((item) => (
                   <div
-                    key={index}
+                    key={item.label}
                     className="bg-surface border border-border rounded-lg p-2.5 text-center min-w-0"
                   >
                     <p className="text-xs text-muted">
@@ -444,7 +425,29 @@ export default function OrderDetailsModal({ orderId, onClose }) {
                 ))}
               </div>
             </div>
-          </div>{/* Timeline */}
+          </div>
+
+          
+          <div>
+            <h4 className="text-sm font-bold text-text border-r-4 border-secondary pr-2.5 mb-3">
+              قياسات القطعة
+            </h4>
+
+            <div className="grid grid-cols-3 gap-3">
+              {dimensions.map((item) => (
+                <div
+                  key={item.label}
+                  className="bg-bg border border-border rounded-xl p-3 text-center"
+                >
+                  <p className="text-xs text-muted">{item.label}</p>
+                  <p className="text-sm font-bold text-text mt-1">
+                    {item.value != null ? `${item.value} مم `: "—"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        
           <div>
             <div className="flex items-center justify-between gap-3 mb-4">
               <h4 className="text-sm font-bold text-text border-r-4 border-secondary pr-2.5">
@@ -452,8 +455,8 @@ export default function OrderDetailsModal({ orderId, onClose }) {
               </h4>
 
               <span className="text-xs text-muted font-medium whitespace-nowrap">
-                {statusInfo.index >= 0
-                  ?` المرحلة ${statusInfo.index + 1} من 6`
+                {statusInfo.index >= 0?
+                  ` المرحلة ${statusInfo.index + 1} من 6`
                   : "الطلب ملغى"}
               </span>
             </div>
@@ -513,23 +516,18 @@ export default function OrderDetailsModal({ orderId, onClose }) {
             </div>
           </div>
 
-          {/* Information Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Order Info */}
+            
             <div>
               <h4 className="text-sm font-bold text-text border-r-4 border-secondary pr-2.5 mb-3">
                 معلومات الطلب
               </h4>
 
               <div className="bg-bg border border-border rounded-xl p-4 space-y-3 text-xs">
-                {orderInfo.map((row, index) => (
+                {orderInfo.map((row) => (
                   <div
-                    key={index}
-                    className={`flex items-center justify-between gap-3 ${
-                      index !== orderInfo.length - 1
-                        ? "border-b border-border pb-2.5"
-                        : ""
-                    }`}
+                    key={row.label}
+                    className="flex items-center justify-between gap-3 border-b border-border pb-2.5 last:border-0 last:pb-0"
                   >
                     <span className="text-muted shrink-0">
                       {row.label}
@@ -538,9 +536,9 @@ export default function OrderDetailsModal({ orderId, onClose }) {
                     <span
                       dir={row.dir ?? "rtl"}
                       className={
-                        row.isPaid? "font-bold text-success"
-                          : row.isBold
-                            ? "font-bold text-text"
+                        row.isPaid
+                          ? "font-bold text-success"
+                          : row.isBold? "font-bold text-text"
                             : "font-semibold text-text text-left"
                       }
                     >
@@ -551,31 +549,24 @@ export default function OrderDetailsModal({ orderId, onClose }) {
               </div>
             </div>
 
-            {/* Delivery Info */}
+        
             <div>
               <h4 className="text-sm font-bold text-text border-r-4 border-secondary pr-2.5 mb-3">
                 معلومات التوصيل
               </h4>
 
               <div className="bg-bg border border-border rounded-xl p-4 space-y-3 text-xs">
-                {deliveryInfo.map((row, index) => (
+                {deliveryInfo.map((row) => (
                   <div
-                    key={index}
-                    className={`flex items-center justify-between gap-3 ${
-                      index !== deliveryInfo.length - 1
-                        ? "border-b border-border pb-2.5"
-                        : ""
-                    }`}
+                    key={row.label}
+                    className="flex items-center justify-between gap-3 border-b border-border pb-2.5 last:border-0 last:pb-0"
                   >
                     <span className="text-muted shrink-0">
                       {row.label}
                     </span>
 
-                    <span
-                      dir={row.dir ?? "rtl"}
-                      className="font-semibold text-text text-left"
-                    >
-                      {row.value ?? "—"}
+                    <span className="font-semibold text-text text-left">
+                      {row.value}
                     </span>
                   </div>
                 ))}

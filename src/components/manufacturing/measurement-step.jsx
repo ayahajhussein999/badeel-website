@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  Camera,
-  Pencil,
+  
   Plus,
   Ruler,
   Lightbulb,
@@ -11,27 +10,27 @@ import measureImage from "../../assets/images/photo.png";
 
 export default function MeasurementStep({
   images = [],
-  initialDimensions = {
-    length: 84.5,
-    width: 84.5,
-    height: 84.5,
-  },
-  
+  initialDimensions = {},
   measurementDiagram = "/images/measurement-diagram.png",
   onNext,
   onBack,
 }) {
-  const referenceInputRef = useRef(null);
   const pieceInputRef = useRef(null);
 
   const [pieceImages, setPieceImages] = useState(images);
-  const [dimensions, setDimensions] = useState(initialDimensions);
-  const [isEditing, setIsEditing] = useState(false);
-  const [referenceFile, setReferenceFile] = useState(null);
+
+  const [dimensions, setDimensions] = useState({
+    length: initialDimensions.lengthCm ?? initialDimensions.length ?? "",
+    width: initialDimensions.widthCm ?? initialDimensions.width ?? "",
+    height: initialDimensions.heightCm ?? initialDimensions.height ?? "",
+  });
+
+  const [error, setError] = useState("");
+  const [dimensionsAdded, setDimensionsAdded] = useState(false);
 
   const getImageSrc = (image) => {
     if (typeof image === "string") return image;
-    return image?.url || image?.preview || "";
+    return image?.preview || image?.url || "";
   };
 
   const handleDimensionChange = (field, value) => {
@@ -39,23 +38,9 @@ export default function MeasurementStep({
       ...previous,
       [field]: value,
     }));
-  };
 
-  const handleReferenceUpload = (event) => {
-    const file = event.target.files?.[0];
-
-    if (file) {
-      if (referenceFile?.preview) {
-        URL.revokeObjectURL(referenceFile.preview);
-      }
-
-      setReferenceFile({
-        file,
-        preview: URL.createObjectURL(file),
-      });
-    }
-
-    event.target.value = "";
+    setDimensionsAdded(false);
+    setError("");
   };
 
   const handlePieceUpload = (event) => {
@@ -67,35 +52,62 @@ export default function MeasurementStep({
         file.type === "image/jpeg"
     );
 
-    if (validFiles.length) {
-      const newImages = validFiles.map((file) => ({
-        file,
-        preview: URL.createObjectURL(file),
-        url: URL.createObjectURL(file),
-        id: `${file.name}-${file.lastModified}-${Math.random()}`,
-      }));
+    const newImages = validFiles.map((file, index) => {
+      const preview = URL.createObjectURL(file);
 
-      setPieceImages((previous) => [...previous, ...newImages]);
+      return {
+        file,
+        preview,
+        url: preview,
+        id: `${file.name}-${file.lastModified}-${Date.now()}-${index}` ,
+      };
+    });
+
+    setPieceImages((previous) => [...previous, ...newImages]);
+
+    if (validFiles.length !== files.length) {
+      setError("بعض الملفات غير مدعومة. استخدم صور JPG أو PNG.");
     }
 
     event.target.value = "";
   };
 
-  const handleNext = () => {
-    const hasInvalidDimension = Object.values(dimensions).some(
-      (value) => value === "" || !Number.isFinite(Number(value)) || Number(value) <= 0
-    );
+  const getDimensionsPayload = () => ({
+    lengthMm: Number(dimensions.length),
+    widthMm: Number(dimensions.width),
+    heightMm: Number(dimensions.height),
+  });
 
-    if (hasInvalidDimension) return;
+  const validateDimensions = () => {
+    return Object.values(dimensions).every(
+      (value) =>
+        value !== "" &&
+        Number.isFinite(Number(value)) &&
+        Number(value) > 0
+    );
+  };
+
+  const handleAddDimensions = () => {
+    if (!validateDimensions()) {
+      setError("يرجى إدخال الطول والعرض والارتفاع بشكل صحيح.");
+      return;
+    }
+
+    setError("");
+    setDimensionsAdded(true);
+  };
+
+  const handleNext = () => {
+    if (!validateDimensions()) {
+      setError("يرجى إدخال جميع القياسات قبل المتابعة.");
+      return;
+    }
+
+    setError("");
 
     onNext?.({
       images: pieceImages,
-      dimensions: {
-        length: Number(dimensions.length),
-        width: Number(dimensions.width),
-        height: Number(dimensions.height),
-      },
-      referenceImage: referenceFile?.file ?? null,
+      dimensions: getDimensionsPayload(),
     });
   };
 
@@ -107,7 +119,7 @@ export default function MeasurementStep({
 
   return (
     <section className="flex w-full flex-col gap-[72px]">
-      {/* مرجع القياس */}
+      
       <div className="flex w-full flex-col gap-6 rounded-lg border border-border bg-surface px-6 py-6 shadow-sm md:flex-row md:items-center md:px-12">
         <img
           src={measureImage}
@@ -122,57 +134,39 @@ export default function MeasurementStep({
             </h2>
 
             <p className="text-sm leading-7 text-muted md:text-lg">
-              ضع مسطرة أو بطاقة قياس معروفة الأبعاد بجانب القطعة، بحيث
-              تظهر بوضوح في الصورة.
+              ضع مسطرة أو بطاقة قياس معروفة الأبعاد بجانب القطعة،
+              بحيث تظهر بوضوح في الصورة.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-2xl bg-secondary/10 px-6 py-4">
-            <div className="flex items-center gap-2 text-secondary">
+          <div className="flex flex-col gap-3 rounded-2xl bg-secondary/10 px-6 py-4"><div className="flex items-center gap-2 text-secondary">
               <Lightbulb size={20} />
-              <span className="text-lg font-medium">نصيحة مهمة</span>
+              <span className="text-lg font-medium">
+                نصيحة مهمة
+              </span>
             </div>
 
             <p className="text-sm font-medium text-text">
               تأكد من أن المسطرة في نفس مستوى القطعة.
             </p>
-          </div><input
-            ref={referenceInputRef}
-            type="file"
-            accept="image/png,image/jpeg"
-            className="hidden"
-            onChange={handleReferenceUpload}
-          />
-
-          <button
-            type="button"
-            onClick={() => referenceInputRef.current?.click()}
-            className="flex h-12 w-fit items-center gap-2 rounded-lg bg-secondary px-[18px] text-base text-white transition hover:opacity-90"
-          >
-            <Camera size={20} />
-            <span>
-              {referenceFile
-                ? "تم اختيار صورة مرجع القياس"
-                : "إضافة صورة مع مرجع القياس"}
-            </span>
-          </button>
+          </div>
         </div>
       </div>
 
-      {/* القسم السفلي */}
       <div className="grid w-full grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_415px]">
-        {/* القياسات المقترحة */}
+      
         <div className="flex w-full flex-col gap-6 rounded-3xl border border-border bg-surface px-6 py-4 shadow-sm">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Ruler size={22} />
+
               <h3 className="text-xl font-semibold text-secondary md:text-2xl">
-                القياسات المقترحة لقطعتك
+                أضف قياسات قطعتك
               </h3>
             </div>
 
             <p className="text-sm font-medium text-muted">
-              يمكنك تعديل القياسات قبل المتابعة
+              أدخل طول وعرض وارتفاع القطعة بالسنتيمتر.
             </p>
 
             <div className="flex w-full justify-center">
@@ -198,19 +192,22 @@ export default function MeasurementStep({
                 </label>
 
                 <div className="flex h-20 w-full items-center justify-between rounded-lg bg-surface px-4">
-                  <span className="text-sm text-muted">مم</span>
+                  <span className="text-sm text-muted">سم</span>
 
                   <input
                     id={`dimension-${field.key}`}
                     type="number"
-                    min="0"
+                    min="0.1"
                     step="0.1"
-                    disabled={!isEditing}
                     value={dimensions[field.key]}
                     onChange={(event) =>
-                      handleDimensionChange(field.key, event.target.value)
+                      handleDimensionChange(
+                        field.key,
+                        event.target.value
+                      )
                     }
-                    className="w-full min-w-0 bg-transparent text-left text-lg font-medium text-text outline-none disabled:opacity-100"
+                    placeholder="0.0"
+                    className="w-full min-w-0 bg-transparent text-left text-lg font-medium text-text outline-none"
                   />
                 </div>
               </div>
@@ -219,15 +216,21 @@ export default function MeasurementStep({
 
           <button
             type="button"
-            onClick={() => setIsEditing((previous) => !previous)}
+            onClick={handleAddDimensions}
             className="flex w-fit items-center gap-2 text-lg font-medium text-secondary"
           >
-            <Pencil size={18} />
-            {isEditing ? "حفظ التعديلات" : "تعديل القياسات"}
+            <Plus size={20} />
+            {dimensionsAdded ? "تمت إضافة القياسات" : "أضف القياسات"}
           </button>
+
+          {error && (
+            <p className="text-sm text-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
-        {/* معاينة القطعة */}
+       
         <div className="flex h-full flex-col rounded-3xl border border-border bg-surface px-6 py-4 shadow-sm">
           <h3 className="mb-6 text-2xl font-semibold text-secondary">
             معاينة القطعة
@@ -236,7 +239,8 @@ export default function MeasurementStep({
           <div className="flex h-[291px] w-full items-center justify-center overflow-hidden rounded-lg bg-input">
             {pieceImages.length > 0 ? (
               <img
-                src={getImageSrc(pieceImages[0])}alt="معاينة القطعة"
+                src={getImageSrc(pieceImages[0])}
+                alt="معاينة القطعة"
                 className="h-full w-full object-contain"
               />
             ) : (
@@ -244,9 +248,7 @@ export default function MeasurementStep({
                 لا توجد صورة للمعاينة
               </span>
             )}
-          </div>
-
-          <div className="mt-4 flex w-full items-center justify-between gap-2">
+          </div><div className="mt-4 flex w-full items-center justify-between gap-2">
             {pieceImages.slice(0, 3).map((image, index) => (
               <div
                 key={image.id || index}
@@ -283,7 +285,7 @@ export default function MeasurementStep({
         </div>
       </div>
 
-      {/* أزرار التنقل */}
+      
       <div className="flex w-full items-center justify-end gap-4">
         <button
           type="button"

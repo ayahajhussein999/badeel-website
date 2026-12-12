@@ -31,10 +31,10 @@ function Footer() {
   return (
     <footer className="w-full border-t border-border bg-bg pt-16 pb-8">
       <div className="container mx-[auto] ">
-        {/* Main Footer */}
+       
         <div className="grid h-[215px] grid-cols-4 gap-8 border-b border-border">
 
-          {/* Brand */}
+        
           <div className="flex flex-col items-start text-right">
           <div className="shrink-0">
            <img src={badeelIcon} alt="BADEEL" />
@@ -47,7 +47,7 @@ function Footer() {
             </p>
           </div>
 
-          {/* Quick Links */}
+         
           <div className="flex flex-col items-start gap-4">
             <FooterHeading>روابط سريعة</FooterHeading>
 
@@ -66,7 +66,7 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Services */}
+        
           <div className="flex flex-col items-start gap-4">
             <FooterHeading>خدماتنا</FooterHeading>
 
@@ -81,7 +81,7 @@ function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
+         
           <div className="flex flex-col items-start gap-4">
             <FooterHeading>التواصل</FooterHeading>
 
@@ -105,7 +105,7 @@ function Footer() {
           </div>
         </div>
 
-        {/* Copyright */}
+      
         <div className="flex h-[50px] items-center justify-between pt-6">
           <NavLink
             to="/privacy-policy"

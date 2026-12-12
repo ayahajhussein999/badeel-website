@@ -34,61 +34,62 @@ export default function MyOrdersPage() {
 
   const getStatus = (order) => {
     const rawStatus = String(
-      order.status ?? order.order_status ?? order.state ?? ""
-    ).toLowerCase();
+      order.orderStatus ??
+        order.status ??
+        order.order_status ??
+        order.state ??
+        ""
+    ).toUpperCase();
 
     if (
-      rawStatus.includes("cancel") ||
-      rawStatus.includes("reject") ||
-      rawStatus.includes("ملغ")
+      rawStatus.includes("CANCEL") ||
+      rawStatus.includes("REJECT")
     ) {
       return { label: "ملغى", type: "cancelled" };
     }
 
     if (
-      rawStatus.includes("deliver") ||
-      rawStatus.includes("complete") ||
-      rawStatus.includes("مكتمل") ||
-      rawStatus.includes("تم التسليم")
+      rawStatus === "DELIVERED" ||
+      rawStatus === "COMPLETED"
     ) {
       return { label: "تم التسليم", type: "delivered" };
     }
 
-    if (
-      rawStatus.includes("ship") ||
-      rawStatus.includes("transit") ||
-      rawStatus.includes("شحن")
-    ) {
+    if (rawStatus === "SHIPPED") {
       return { label: "تم الشحن", type: "shipped" };
     }
 
-    if (
-      rawStatus.includes("review") ||
-      rawStatus.includes("pending") ||
-      rawStatus.includes("مراجعة") ||
-      rawStatus.includes("انتظار")
-    ) {
-      return { label: "بانتظار المراجعة", type: "review" };
+    if (rawStatus === "READY_TO_SHIP") {
+      return { label: "جاهز للشحن", type: "shipped" };
+    }
+
+    if (rawStatus === "PRINTING") {
+      return { label: "قيد التصنيع", type: "processing" };
+    }
+
+    if (rawStatus === "APPROVED") {
+      return { label: "تمت الموافقة", type: "processing" };
     }
 
     if (
-      rawStatus.includes("process") ||
-      rawStatus.includes("manufactur") ||
-      rawStatus.includes("معالج") ||
-      rawStatus.includes("تصنيع")
+      rawStatus === "IN_REVIEW" ||
+      rawStatus === "NEEDS_INFO"
     ) {
-      return { label: "قيد المعالجة", type: "processing" };
+      return {
+        label:
+          rawStatus === "NEEDS_INFO"
+            ? "بانتظار استكمال المعلومات"
+            : "بانتظار المراجعة",
+        type: "review",
+      };
     }
 
-    if (
-      rawStatus.includes("progress") ||
-      rawStatus.includes("قيد التنفيذ")
-    ) {
-      return { label: "قيد التنفيذ", type: "shipping" };
+    if (rawStatus === "DRAFT") {
+      return { label: "مسودة", type: "unknown" };
     }
 
     return {
-      label: order.status ?? order.order_status ?? "غير محددة",
+      label: rawStatus || "غير محددة",
       type: "unknown",
     };
   };
@@ -104,7 +105,7 @@ export default function MyOrdersPage() {
         style: "bg-success/10 text-success border-success/30",
       },
       shipped: {
-        Icon: Check,
+        Icon: Truck,
         style: "bg-success/10 text-success border-success/30",
       },
       review: {
@@ -146,9 +147,13 @@ export default function MyOrdersPage() {
         (s) => s.type === "review" || s.type === "processing"
       ).length,
       inProgress: statuses.filter(
-        (s) => s.type === "shipping" || s.type === "shipped"
+        (s) =>
+          s.type === "shipping" ||
+          s.type === "shipped"
       ).length,
-      completed: statuses.filter((s) => s.type === "delivered").length,
+      completed: statuses.filter(
+        (s) => s.type === "delivered"
+      ).length,
     };
   }, [orders]);
 
@@ -156,14 +161,16 @@ export default function MyOrdersPage() {
     if (!value) return "—";
 
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;return new Intl.DateTimeFormat("ar", {
+
+    if (Number.isNaN(date.getTime())) return value;
+
+    return new Intl.DateTimeFormat("ar", {
       year: "numeric",
       month: "long",
       day: "numeric",
     }).format(date);
-  };
-
-  const getOrderName = (order) =>
+  };const getOrderName = (order) =>
+    order.partName ??
     order.part_name ??
     order.Part_name ??
     order.product_name ??
@@ -171,34 +178,37 @@ export default function MyOrdersPage() {
     order.title ??
     "طلب تصنيع قطعة";
 
-  const getOrderId = (order) => order.id ?? order.order_id;
+  const getOrderId = (order) =>
+    order.id ?? order.orderId ?? order.order_id;
 
   const getOrderDate = (order) =>
-    order.created_at ??
     order.createdAt ??
+    order.created_at ??
     order.order_date ??
     order.date;
 
   const getOrderPrice = (order) =>
+    order.totalPrice ??
     order.total_price ??
     order.final_price ??
     order.price ??
-    order.amount;
+    order.amount ??
+    order.payment?.amount;
 
   const getOrderType = (order) => {
     const type = String(
-      order.type ?? order.order_type ?? ""
-    ).toLowerCase();
+      order.orderType ?? order.type ?? order.order_type ?? ""
+    ).toUpperCase();
 
-    if (
-      type.includes("product") ||
-      type.includes("ready") ||
-      type.includes("جاهز")
-    ) {
+    if (type === "CUSTOM") {
+      return "تصميم مخصص";
+    }
+
+    if (type === "LIBRARY") {
       return "قطعة جاهزة";
     }
 
-    return "تصميم مخصص";
+    return "طلب تصنيع";
   };
 
   const statCards = [
@@ -337,6 +347,7 @@ export default function MyOrdersPage() {
                 {orders.map((order, index) => {
                   const status = getStatus(order);
                   const id = getOrderId(order);
+                  const price = getOrderPrice(order);
 
                   return (
                     <tr
@@ -376,9 +387,7 @@ export default function MyOrdersPage() {
                       </td>
 
                       <td className="py-4 px-5 font-bold text-text whitespace-nowrap">
-                        {getOrderPrice(order) == null
-                          ? "—"
-                          : `${getOrderPrice(order)} ر.س`}
+                        {price == null ? "—" : `$${price}`}
                       </td>
 
                       <td className="py-4 px-5 text-center whitespace-nowrap"><button

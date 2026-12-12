@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { useProducts } from "../../hooks/use-app";
 import ProductCard from "./product-card";
 import Button from "../common/button";
-
+import { useNavigate } from "react-router-dom";
 const categories = [
   "جميع التصنيفات",
   "قطع ميكانيكية",
@@ -17,7 +17,7 @@ const categories = [
 export default function ProductsList() {
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-
+const navigate = useNavigate();
   const { data, isLoading, isError } = useProducts(
     searchQuery ? { q: searchQuery } : {}
   );
@@ -27,15 +27,14 @@ export default function ProductsList() {
     setSearchQuery(searchInput.trim());
   };
 
-  // استخراج قائمة المنتجات من الاستجابة
   const products = Array.isArray(data)
-    ? data
-    : data?.products || data?.items || data?.data || [];
+  ? data
+  : data?.products || data?.items || data?.data || [];
 
   return (
     <section className="w-full bg-bg py-10">
       <div className="container mx-auto">
-        {/* البحث والتصنيفات */}
+      
         <div className="bg-surface border border-border rounded-2xl p-5 shadow-sm mb-8">
           <form
             onSubmit={handleSearch}
@@ -65,7 +64,6 @@ export default function ProductsList() {
             </Button>
           </form>
 
-          {/* تصنيفات شكلية فقط */}
           <div>
             <p className="text-sm font-medium text-muted mb-3">
               التصنيفات
@@ -88,7 +86,6 @@ export default function ProductsList() {
           </div>
         </div>
 
-        {/* عنوان المنتجات */}
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-primary">
             جميع قطع الغيار
@@ -99,7 +96,6 @@ export default function ProductsList() {
           </span>
         </div>
 
-        {/* حالات التحميل والخطأ */}
         {isLoading && (
           <p className="text-center text-muted py-10">
             جاري تحميل المنتجات...
@@ -112,20 +108,24 @@ export default function ProductsList() {
           </p>
         )}
 
-        {/* المنتجات */}
         {!isLoading && !isError && (
           products.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  title={product.Part_name}
-material={product.recommended_material_id}
-price={product.base_price}
-image={product.preview_image}
-isAvailable={product.is_available}
-                />
-              ))}
+              {products.map((product) => {
+  console.log("Image URL:", product.previewImage);
+
+  return (
+    <ProductCard
+      key={product.id}
+      title={product.partName}
+      material={product.recommendedMaterial?.name}
+      price={product.basePrice}
+      image={`https://badeelproject-production.up.railway.app${product.previewImage}`}
+      isAvailable={product.isAvailable}
+      onDetails={() => navigate(`/products/${product.id}`)}
+    />
+  );
+})}
             </div>
           ) : (
             <p className="text-center text-muted py-10">

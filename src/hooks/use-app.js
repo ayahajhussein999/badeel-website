@@ -55,7 +55,82 @@ export function useCreateOrder() {
     },
   });
 }
+export function useMeasureGuide() {
+  return useQuery({
+    queryKey: ["measureGuide"],
+    queryFn: () => WebsiteService.getMeasureGuide(),
+  });
+}
 
+export function useMeasureOrder() {
+  return useMutation({
+    mutationFn: ({ orderId, data }) =>
+      WebsiteService.measureOrder(orderId, data),
+  });
+}
+
+export function useUpdateOrderMeasurements() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, dimensions }) =>
+      WebsiteService.updateOrderMeasurements(orderId, dimensions),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["order", variables.orderId],
+      });
+    },
+  });
+}
+
+export function useUpdateOrderMaterial() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, materialId }) =>
+      WebsiteService.updateOrderMaterial(orderId, materialId),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["order", variables.orderId],
+      });
+    },
+  });
+}
+
+export function useOrderQuote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (orderId) =>
+      WebsiteService.getOrderQuote(orderId),
+
+    onSuccess: (_, orderId) => {
+      queryClient.invalidateQueries({
+        queryKey: ["order", orderId],
+      });
+    },
+  });
+}
+
+export function useCheckoutOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, data }) =>
+      WebsiteService.checkoutOrder(orderId, data),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["order", variables.orderId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["orders"],
+      });
+    },
+  });
+}
 export function useProducts(params = {}) {
   return useQuery({
     queryKey: ["products", params],
@@ -99,5 +174,11 @@ export function useRefreshToken() {
       storage.setItem("accessToken", data.accessToken);
       storage.setItem("refreshToken", data.refreshToken);
     },
+  });
+}
+export function useMaterials(heatResistant) {
+  return useQuery({
+    queryKey: ["materials", heatResistant],
+    queryFn: () => WebsiteService.getMaterials(heatResistant),
   });
 }

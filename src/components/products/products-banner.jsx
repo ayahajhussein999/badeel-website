@@ -2,7 +2,7 @@ import Button from "../common/button";
 import { Link } from "react-router-dom";
 export default function ProductsBanner({ onRequestCustom }) {
   return (
-    <section className="container mx-auto ">
+    <section className="container mx-auto pb-20 pt-10">
       <div className="bg-primary rounded-2xl px-6 py-8 md:px-10 md:py-10 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="text-right">
           <div className="flex items-center gap-2.5 mb-2.5">

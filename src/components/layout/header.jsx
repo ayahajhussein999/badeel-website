@@ -13,7 +13,7 @@ export default function Header() {
 
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // تبديل الثيم
+
   useEffect(() => {
     const theme = dark ? "dark" : "light";
 
@@ -21,7 +21,7 @@ export default function Header() {
     localStorage.setItem("theme", theme);
   }, [dark]);
 
-  // روابط الموقع
+
   const navItems = [
     { to: "/", label: "الرئيسية", end: true },
     { to: "/products", label: "مكتبة القطع" },
@@ -29,7 +29,6 @@ export default function Header() {
     { to: "/my-orders", label: "طلباتي" },
   ];
 
-  // تنسيق الروابط حسب الصفحة النشطة
   const navClass = ({ isActive }) =>
     `relative whitespace-nowrap py-2 font-normal text-base transition-colors
     border-b 
@@ -39,7 +38,6 @@ export default function Header() {
         : "border-transparent text-text hover:border-accent"
     }`;
 
-  // إغلاق قائمة الموبايل عند اختيار رابط
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -47,12 +45,10 @@ export default function Header() {
       <div className="container mx-auto">
         <div className="w-full  h-[80px] mx-auto bg-surface text-text rounded-[16px] border border-border px-8 flex items-center justify-between">
 
-          {/* الأيقونة الخاصة بالمشروع */}
           <div className="shrink-0">
             <img src={badeelIcon} alt="BADEEL" />
           </div>
 
-          {/* روابط التنقل - Desktop */}
           <nav className="hidden lg:flex items-center justify-center gap-8 mx-auto">
             {navItems.map((item) => (
               <NavLink
@@ -66,10 +62,8 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* الأزرار والثيم */}
           <div className="flex items-center gap-3 shrink-0">
 
-            {/* تبديل الثيم */}
             <button
               type="button"
               onClick={() => setDark((prev) => !prev)}
@@ -79,7 +73,6 @@ export default function Header() {
               {dark ? <Sun /> : <Moon />}
             </button>
 
-            {/* الحساب - Desktop */}
             <div className="hidden sm:flex items-center gap-3">
               {user ? (
                 <Link
@@ -108,7 +101,8 @@ export default function Header() {
                   </Link>
                 </>
               )}
-            </div>{/* زر قائمة الموبايل */}
+            </div>
+          
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -121,7 +115,6 @@ export default function Header() {
           </div>
         </div>
 
-        {/* قائمة الموبايل */}
         {menuOpen && (
           <div className="lg:hidden mt-2 bg-surface text-text rounded-lg p-5">
             <nav className="flex flex-col gap-4">
