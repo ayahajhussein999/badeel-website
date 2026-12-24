@@ -70,7 +70,7 @@ export default function OrderQuoteModal({
             </div>
 
             <div>
-              <p className="text-xs text-[#687985]">مدة التصنيع المتوقعة</p>
+              <p className="text-xs text-[#687985]">مدة التحهيز المتوقعة</p>
               <p className="mt-1 font-bold text-[#0B2D4B]">
                 {quote.etaDays} أيام
               </p>
@@ -95,7 +95,7 @@ export default function OrderQuoteModal({
         <div className="px-6 pb-7 pt-5">
           <p className="mb-5 text-center text-sm leading-7 text-[#687985]">
             هل توافق على عرض السعر؟ عند الموافقة ستتمكن من إدخال بياناتك
-            لاستكمال طلب التصنيع.
+       لاستكمال طلبك.
           </p>
 
           <button

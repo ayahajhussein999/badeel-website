@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import badeelIcon from "../../assets/images/Logo.png";
 import InputField from "../common/input-field";
@@ -9,7 +9,7 @@ import { useLogin, useRegister } from "../../hooks/use-app";
 export default function AuthLeft({ mode = "login" }) {
   const isRegister = mode === "register";
   const navigate = useNavigate();
-
+const location = useLocation();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
 
@@ -112,9 +112,11 @@ export default function AuthLeft({ mode = "login" }) {
     rememberMe,
   },
         {
-          onSuccess: () => {
-            navigate("/");
-          },
+         onSuccess: () => {
+  const redirectTo = location.state?.from;
+
+  navigate(redirectTo || "/", { replace: true });
+},
           onError: (error) => {
             setApiError(
               error.response?.data?.message ||

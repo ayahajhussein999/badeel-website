@@ -138,6 +138,23 @@ const WebsiteService = {
 
     return response.data;
   },
+  getNotifications: async () => {
+  const response = await AxiosInstance.get("/notifications");
+  return response.data;
+},
+createLibraryOrder: async (data) => {
+  const response = await AxiosInstance.post("/orders/library", data);
+  return response.data;
+},
+markNotificationAsRead: async (id) => {
+  const response = await AxiosInstance.patch(
+    `/notifications/${id}/read`
+  );
+  return response.data;
+},
+markAllNotificationsAsRead: async () => {
+  await AxiosInstance.patch("/notifications/read-all");
+},
 };
 
 export default WebsiteService;

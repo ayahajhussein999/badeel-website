@@ -56,7 +56,7 @@ export default function CustomerCheckoutForm({
           </h3>
 
           <p className="mt-2 text-sm text-muted">
-            أدخل بياناتك لاستكمال طلب تصنيع قطعتك.
+            أدخل بياناتك لاستكمال طلبك  .
           </p>
         </div>
 

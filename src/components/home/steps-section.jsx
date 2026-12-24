@@ -42,12 +42,14 @@ function StepsSection() {
     <section className="w-full bg-bg py-24">
       <div className="container  mx-auto  flex w-full flex-col gap-14">
         <div className="flex flex-col items-start gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            
+            <span className="h-0.5 w-6 bg-accent" />
+             <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
             <span className="text-sm text-[#003549]">
               مسار التنفيذ الهندسي
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-            <span className="h-0.5 w-8 bg-accent" />
+           
           </div>
 
           <h2 className="max-w-2xl text-3xl font-semibold leading-[1.85] text-text">

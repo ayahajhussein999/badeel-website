@@ -83,7 +83,19 @@ export function useUpdateOrderMeasurements() {
     },
   });
 }
+export function useCreateLibraryOrder() {
+  const queryClient = useQueryClient();
 
+  return useMutation({
+    mutationFn: (data) => WebsiteService.createLibraryOrder(data),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["orders"],
+      });
+    },
+  });
+}
 export function useUpdateOrderMaterial() {
   const queryClient = useQueryClient();
 
@@ -180,5 +192,41 @@ export function useMaterials(heatResistant) {
   return useQuery({
     queryKey: ["materials", heatResistant],
     queryFn: () => WebsiteService.getMaterials(heatResistant),
+  });
+}
+export function useNotifications() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => WebsiteService.getNotifications(),
+    enabled: !!user,
+    refetchInterval: 30000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useMarkNotificationAsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) =>
+      WebsiteService.markNotificationAsRead(id),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["notifications"],
+      });
+    },
+  });
+}
+export function useMarkAllNotificationsAsRead() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => WebsiteService.markAllNotificationsAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
   });
 }

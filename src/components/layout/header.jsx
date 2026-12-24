@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, Sun, Moon, UserRound } from "lucide-react";
+import { Menu, X, Sun, Moon, UserRound, Bell } from "lucide-react";
+import { useNotifications } from "../../hooks/use-app";
 import badeelIcon from "../../assets/images/Logo.png";
 import { useAuth } from "../../hooks/use-auth-context";
 
 export default function Header() {
   const { user } = useAuth();
+const { data: notificationsData } = useNotifications();
 
+const unreadCount = notificationsData?.unread ?? 0;
   const [dark, setDark] = useState(() => {
     return localStorage.getItem("theme") === "dark";
   });
@@ -72,6 +75,21 @@ export default function Header() {
             >
               {dark ? <Sun /> : <Moon />}
             </button>
+            {user && (
+  <Link
+    to="/notifications"
+    aria-label="الإشعارات"
+    className="relative grid place-items-center rounded-md p-2 text-accent hover:bg-accent/10 transition-colors"
+  >
+    <Bell size={22} />
+
+    {unreadCount > 0 && (
+      <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-accent text-white text-xs font-bold flex items-center justify-center">
+        {unreadCount > 99 ? "99+" : unreadCount}
+      </span>
+    )}
+  </Link>
+)}
 
             <div className="hidden sm:flex items-center gap-3">
               {user ? (

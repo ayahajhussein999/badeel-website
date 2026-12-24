@@ -3,10 +3,11 @@ import { NavLink } from "react-router-dom";
 function FooterHeading({ children }) {
     return (
       <div className="flex items-center gap-1">
+         <span className="h-0.5 w-4 bg-accent" />
         <h3 className="text-lg font-medium leading-[34px] text-primary">
           {children}
         </h3>
-        <span className="h-0.5 w-4 bg-accent" />
+       
       </div>
     );
   }
