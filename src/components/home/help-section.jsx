@@ -19,6 +19,7 @@ function HelpSection() {
             firstText="كيف يمكن لبديل مساعدتك؟"
             titleSize="text-4xl"
             description="  سواء كنت تبحث عن قطعة جاهزة أو تحتاج إلى تصنيع قطعة خاصة، لدينا الحل. "
+             descriptionSize="text-s"
           />
 
          

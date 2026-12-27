@@ -155,6 +155,13 @@ markNotificationAsRead: async (id) => {
 markAllNotificationsAsRead: async () => {
   await AxiosInstance.patch("/notifications/read-all");
 },
+submitOrderReview: async (orderId, data) => {
+  const response = await AxiosInstance.post(
+    `/orders/${orderId}/review`,
+    data
+  );
+  return response.data;
+},
 };
 
 export default WebsiteService;

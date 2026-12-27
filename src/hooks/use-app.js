@@ -205,6 +205,28 @@ export function useNotifications() {
     refetchOnWindowFocus: true,
   });
 }
+export function useSubmitOrderReview() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ orderId, data }) =>
+      WebsiteService.submitOrderReview(orderId, data),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["order", variables.orderId],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["notifications"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["orders"],
+      });
+    },
+  });
+}
 
 export function useMarkNotificationAsRead() {
   const queryClient = useQueryClient();

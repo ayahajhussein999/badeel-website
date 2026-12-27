@@ -39,7 +39,7 @@ const steps = [
 
 function StepsSection() {
   return (
-    <section className="w-full bg-bg py-24">
+    <section className="w-full bg-bg py-24 ">
       <div className="container  mx-auto  flex w-full flex-col gap-14">
         <div className="flex flex-col items-start gap-2">
           <div className="flex items-center gap-1">

@@ -27,7 +27,7 @@ function Hero() {
               highlightText=" خصيصاً إلك"
               description="في بديل، نوفر قطع الغيار الجاهزة ونصمم ونصنع القطع المخصصة لنمنحك حلولاً عملية تعيد الأشياء إلى العمل."
               titleSize="text-[48px]"
-              descriptionSize="text-xs"
+              descriptionSize="text-s"
               firstTextColor="text-inverse-text"
               secondLineTextColor="text-inverse-text"
               highlightTextColor="text-accent"
